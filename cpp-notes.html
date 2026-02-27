@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ Notes — Exam Revision Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161d;
+    --bg3: #1a1e28;
+    --border: #252a38;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --red: #f43f5e;
+    --yellow: #fbbf24;
+    --sidebar-w: 280px;
+    --header-h: 60px;
+    --card-bg: #161b27;
+    --card-border: #1f2737;
+    --code-bg: #0a0c12;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  [data-theme="light"] {
+    --bg: #f0f4ff;
+    --bg2: #ffffff;
+    --bg3: #e8edf8;
+    --border: #dde3f0;
+    --text: #1e2030;
+    --text2: #4a5568;
+    --text3: #8896b0;
+    --card-bg: #ffffff;
+    --card-border: #dde3f0;
+    --code-bg: #1a1e2e;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* HEADER */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--header-h);
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 20px; gap: 16px;
+  }
+  .header-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.2rem;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+  }
+  .header-logo span { color: var(--text); }
+  .search-wrap {
+    flex: 1; max-width: 400px;
+    position: relative;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 12px 8px 36px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap .search-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 14px;
+  }
+  .header-actions { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .btn-icon {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text2); border-radius: 8px;
+    padding: 7px 10px; cursor: pointer; font-size: 14px;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+  .menu-toggle {
+    display: none;
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 7px 10px;
+    cursor: pointer; font-size: 16px;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: flex;
+    margin-top: var(--header-h);
+    min-height: calc(100vh - var(--header-h));
+  }
+
+  /* SIDEBAR */
+  aside {
+    width: var(--sidebar-w);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    position: fixed; top: var(--header-h); bottom: 0; left: 0;
+    overflow-y: auto; padding: 16px 12px;
+    transition: transform 0.3s;
+    z-index: 50;
+  }
+  aside::-webkit-scrollbar { width: 4px; }
+  aside::-webkit-scrollbar-track { background: transparent; }
+  aside::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .sidebar-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text3);
+    padding: 8px 8px 6px;
+  }
+  .sidebar-link {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 7px;
+    color: var(--text2); text-decoration: none;
+    font-size: 0.875rem; font-weight: 500;
+    transition: all 0.15s; cursor: pointer;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .sidebar-link:hover { background: var(--bg3); color: var(--text); }
+  .sidebar-link.active { background: rgba(0,229,255,0.1); color: var(--accent); }
+  .sidebar-link .num {
+    width: 20px; height: 20px; border-radius: 5px;
+    background: var(--bg3); display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 700; color: var(--text3); flex-shrink: 0;
+  }
+  .sidebar-link.active .num { background: rgba(0,229,255,0.2); color: var(--accent); }
+  .progress-bar {
+    margin: 12px 8px; background: var(--bg3); border-radius: 4px; height: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px; transition: width 0.3s;
+    width: 0%;
+  }
+  .progress-text { font-size: 0.7rem; color: var(--text3); padding: 4px 8px; }
+
+  /* MAIN CONTENT */
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1; padding: 32px 40px;
+    max-width: 900px;
+  }
+
+  /* TOPIC CARD */
+  .topic-section {
+    margin-bottom: 48px;
+    display: none;
+  }
+  .topic-section.visible { display: block; }
+  .topic-section.search-match { display: block; }
+
+  .topic-header {
+    display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px;
+  }
+  .topic-num {
+    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 600;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+  }
+  .topic-title-wrap h2 {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.6rem;
+    color: var(--text); line-height: 1.2;
+  }
+  .topic-title-wrap p {
+    color: var(--text2); font-size: 0.9rem; margin-top: 4px;
+  }
+
+  /* COLLAPSIBLE CARD */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px; margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border); }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; cursor: pointer; user-select: none;
+  }
+  .card-header:hover .card-title { color: var(--accent); }
+  .card-title {
+    font-weight: 600; font-size: 1rem;
+    display: flex; align-items: center; gap: 10px;
+    transition: color 0.2s;
+  }
+  .card-title .tag {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; padding: 2px 7px; border-radius: 4px;
+  }
+  .tag-concept { background: rgba(124,58,237,0.2); color: #a78bfa; }
+  .tag-code { background: rgba(16,185,129,0.2); color: #34d399; }
+  .tag-key { background: rgba(251,191,36,0.2); color: #fbbf24; }
+  .tag-quiz { background: rgba(244,63,94,0.2); color: #fb7185; }
+  .chevron {
+    color: var(--text3); transition: transform 0.3s;
+    font-size: 12px;
+  }
+  .card.open .chevron { transform: rotate(180deg); }
+  .card-body { display: none; padding: 0 20px 20px; }
+  .card.open .card-body { display: block; }
+  .card-body p, .card-body li { color: var(--text2); font-size: 0.92rem; line-height: 1.7; }
+  .card-body ul, .card-body ol { padding-left: 20px; margin-top: 8px; }
+  .card-body li { margin-bottom: 4px; }
+  .card-body strong { color: var(--text); }
+  .card-body .note {
+    background: rgba(0,229,255,0.07); border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0;
+    font-size: 0.88rem; color: var(--text2);
+  }
+  .card-body .warn {
+    background: rgba(251,191,36,0.07); border-left: 3px solid var(--yellow);
+    border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0;
+    font-size: 0.88rem; color: var(--text2);
+  }
+
+  /* CODE BLOCK */
+  .code-wrap {
+    position: relative; margin: 12px 0;
+  }
+  .code-lang {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-bottom: none; border-radius: 8px 8px 0 0;
+    padding: 6px 14px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--text3);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .copy-btn {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text2); border-radius: 5px; padding: 3px 10px;
+    font-size: 0.7rem; cursor: pointer; font-family: 'Outfit', sans-serif;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn.copied { border-color: var(--accent3); color: var(--accent3); }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border); border-radius: 0 0 8px 8px;
+    overflow-x: auto; padding: 16px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+    line-height: 1.6;
+  }
+  pre code { font-family: inherit; }
+
+  /* Syntax highlighting */
+  .kw { color: #c792ea; }
+  .kw2 { color: #82aaff; }
+  .ty { color: #ffcb6b; }
+  .fn { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cm { color: #546e7a; font-style: italic; }
+  .op { color: #89ddff; }
+  .pp { color: #f07178; }
+
+  /* KEY POINTS */
+  .key-points {
+    display: grid; gap: 8px; margin-top: 8px;
+  }
+  .kp-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--bg3); border-radius: 8px; padding: 10px 14px;
+  }
+  .kp-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); flex-shrink: 0; margin-top: 6px;
+  }
+  .kp-item p { font-size: 0.88rem; color: var(--text2); }
+
+  /* QUIZ */
+  .quiz-q {
+    font-weight: 600; color: var(--text); margin-bottom: 12px; font-size: 0.95rem;
+  }
+  .quiz-options { display: grid; gap: 8px; }
+  .quiz-opt {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px;
+    cursor: pointer; font-size: 0.88rem; color: var(--text2);
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover:not(.disabled) { border-color: var(--accent); color: var(--text); }
+  .quiz-opt.correct { border-color: var(--accent3); background: rgba(16,185,129,0.12); color: var(--accent3); }
+  .quiz-opt.wrong { border-color: var(--red); background: rgba(244,63,94,0.1); color: var(--red); }
+  .quiz-opt.disabled { cursor: default; }
+  .quiz-result { margin-top: 10px; font-size: 0.85rem; padding: 8px 12px; border-radius: 7px; display: none; }
+  .quiz-result.show { display: block; }
+  .quiz-result.pass { background: rgba(16,185,129,0.1); color: var(--accent3); }
+  .quiz-result.fail { background: rgba(244,63,94,0.1); color: var(--red); }
+  .quiz-reset {
+    margin-top: 8px; background: none; border: 1px solid var(--border);
+    color: var(--text2); border-radius: 7px; padding: 6px 14px;
+    font-size: 0.8rem; cursor: pointer; transition: all 0.2s; display: none;
+  }
+  .quiz-reset.show { display: inline-block; }
+  .quiz-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* NO RESULTS */
+  .no-results {
+    text-align: center; padding: 60px 20px; display: none;
+  }
+  .no-results.show { display: block; }
+  .no-results h3 { font-family: 'Syne', sans-serif; color: var(--text2); }
+  .no-results p { color: var(--text3); font-size: 0.9rem; margin-top: 8px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    aside { transform: translateX(-100%); }
+    aside.open { transform: translateX(0); }
+    main { margin-left: 0; padding: 24px 20px; }
+    .menu-toggle { display: block; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 40; }
+    .overlay.show { display: block; }
+    header { gap: 10px; }
+    .search-wrap { max-width: 200px; }
+  }
+  @media (max-width: 480px) {
+    main { padding: 16px 14px; }
+    .topic-title-wrap h2 { font-size: 1.3rem; }
+    .search-wrap { display: none; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .topic-section.visible { animation: fadeUp 0.4s ease both; }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="menu-toggle" id="menuToggle">☰</button>
+  <div class="header-logo">C<span>++</span> Notes</div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search topics, keywords…">
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" id="themeToggle" title="Toggle theme">🌙</button>
+    <button class="btn-icon" id="expandAll">Expand All</button>
+  </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="layout">
+  <aside id="sidebar">
+    <div class="sidebar-label">Topics</div>
+    <!-- sidebar links injected by JS -->
+    <div id="sidebarLinks"></div>
+    <div class="divider" style="margin: 12px 0;"></div>
+    <div class="sidebar-label">Progress</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 13 topics visited</div>
+  </aside>
+
+  <main id="mainContent">
+    <!-- Topics injected by JS -->
+  </main>
+</div>
+
+<script>
+const TOPICS = [
+  {
+    id: "intro",
+    num: "01",
+    title: "Introduction to C++",
+    subtitle: "History, setup, and your first program",
+    cards: [
+      {
+        type: "concept",
+        title: "What is C++?",
+        content: `
+          <p>C++ is a <strong>general-purpose, compiled, statically-typed</strong> programming language created by <strong>Bjarne Stroustrup</strong> in 1983 as an extension of C. It supports:</p>
+          <ul>
+            <li><strong>Procedural programming</strong> (like C)</li>
+            <li><strong>Object-Oriented Programming (OOP)</strong></li>
+            <li><strong>Generic programming</strong> via templates</li>
+            <li><strong>Low-level memory manipulation</strong></li>
+          </ul>
+          <div class="note">💡 C++ is used in games, operating systems, embedded systems, browsers, and high-performance applications.</div>
+        `
+      },
+      {
+        type: "code",
+        title: "Your First C++ Program",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>   <span class="cm">// Include input/output library</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>    <span class="cm">// Use standard namespace</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    cout <span class="op">&lt;&lt;</span> <span class="str">"Hello, World!"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>    <span class="cm">// Return 0 = success</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "<strong>#include &lt;iostream&gt;</strong> imports the I/O library for cin/cout",
+          "<strong>main()</strong> is the entry point — every C++ program starts here",
+          "<strong>cout</strong> outputs to console; <strong>cin</strong> reads input",
+          "<strong>return 0</strong> tells the OS the program completed successfully",
+          "C++ files use <code>.cpp</code> extension; compile with <code>g++ file.cpp -o output</code>"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "What is the entry point of a C++ program?",
+        opts: ["start()", "main()", "begin()", "init()"],
+        ans: 1
+      }
+    ]
+  },
+  {
+    id: "variables",
+    num: "02",
+    title: "Variables & Data Types",
+    subtitle: "Storing and managing data",
+    cards: [
+      {
+        type: "concept",
+        title: "Primitive Data Types",
+        content: `
+          <p>C++ has several built-in data types. Each has a specific size and range:</p>
+          <ul>
+            <li><strong>int</strong> — Integer: <code>int age = 20;</code> (4 bytes)</li>
+            <li><strong>float</strong> — Decimal (single precision): <code>float pi = 3.14f;</code> (4 bytes)</li>
+            <li><strong>double</strong> — Decimal (double precision): <code>double x = 3.14159;</code> (8 bytes)</li>
+            <li><strong>char</strong> — Single character: <code>char grade = 'A';</code> (1 byte)</li>
+            <li><strong>bool</strong> — True/false: <code>bool pass = true;</code> (1 byte)</li>
+            <li><strong>string</strong> — Text (from &lt;string&gt;): <code>string name = "Alice";</code></li>
+          </ul>
+          <div class="note">Use <code>sizeof(type)</code> to check the size of any type on your system.</div>
+        `
+      },
+      {
+        type: "code",
+        title: "Variables, Constants & Type Modifiers",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="cm">// Variable declarations</span>
+    <span class="ty">int</span> age <span class="op">=</span> <span class="num">20</span><span class="op">;</span>
+    <span class="ty">double</span> gpa <span class="op">=</span> <span class="num">3.85</span><span class="op">;</span>
+    <span class="ty">char</span> grade <span class="op">=</span> <span class="str">'A'</span><span class="op">;</span>
+    <span class="ty">bool</span> passed <span class="op">=</span> <span class="kw">true</span><span class="op">;</span>
+    <span class="ty">string</span> name <span class="op">=</span> <span class="str">"Alice"</span><span class="op">;</span>
+
+    <span class="cm">// Constants — cannot change after assignment</span>
+    <span class="kw">const</span> <span class="ty">double</span> PI <span class="op">=</span> <span class="num">3.14159</span><span class="op">;</span>
+
+    <span class="cm">// Type modifiers</span>
+    <span class="kw">unsigned</span> <span class="ty">int</span> positiveOnly <span class="op">=</span> <span class="num">100</span><span class="op">;</span>
+    <span class="kw">long</span> <span class="ty">long</span> bigNum <span class="op">=</span> <span class="num">9999999999LL</span><span class="op">;</span>
+
+    <span class="cm">// auto — compiler infers type</span>
+    <span class="kw">auto</span> x <span class="op">=</span> <span class="num">42</span><span class="op">;</span>        <span class="cm">// int</span>
+    <span class="kw">auto</span> y <span class="op">=</span> <span class="num">3.14</span><span class="op">;</span>      <span class="cm">// double</span>
+
+    cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="str">" is "</span> <span class="op">&lt;&lt;</span> age <span class="op">&lt;&lt;</span> <span class="str">" years old."</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "Always initialize variables before use — uninitialized variables have garbage values",
+          "<code>const</code> makes a variable immutable (unchangeable)",
+          "<code>auto</code> lets the compiler deduce the type automatically",
+          "<code>unsigned</code> removes negative range, doubling the positive range",
+          "<code>long long</code> stores very large integers (up to ±9.2 × 10¹⁸)"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "Which keyword prevents a variable from being changed after initialization?",
+        opts: ["static", "final", "const", "immutable"],
+        ans: 2
+      }
+    ]
+  },
+  {
+    id: "operators",
+    num: "03",
+    title: "Operators",
+    subtitle: "Performing operations on data",
+    cards: [
+      {
+        type: "concept",
+        title: "Types of Operators",
+        content: `
+          <p>Operators are symbols that perform operations on values/variables:</p>
+          <ul>
+            <li><strong>Arithmetic:</strong> <code>+ - * / %</code></li>
+            <li><strong>Relational:</strong> <code>== != &lt; &gt; &lt;= &gt;=</code></li>
+            <li><strong>Logical:</strong> <code>&amp;&amp; || !</code></li>
+            <li><strong>Assignment:</strong> <code>= += -= *= /= %=</code></li>
+            <li><strong>Bitwise:</strong> <code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code></li>
+            <li><strong>Increment/Decrement:</strong> <code>++ --</code></li>
+            <li><strong>Ternary:</strong> <code>condition ? valIfTrue : valIfFalse</code></li>
+          </ul>
+        `
+      },
+      {
+        type: "code",
+        title: "Operators in Action",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="ty">int</span> a <span class="op">=</span> <span class="num">10</span>, b <span class="op">=</span> <span class="num">3</span><span class="op">;</span>
+
+    <span class="cm">// Arithmetic</span>
+    cout <span class="op">&lt;&lt;</span> a <span class="op">+</span> b  <span class="op">&lt;&lt;</span> endl<span class="op">;</span>   <span class="cm">// 13</span>
+    cout <span class="op">&lt;&lt;</span> a <span class="op">/</span> b  <span class="op">&lt;&lt;</span> endl<span class="op">;</span>   <span class="cm">// 3 (integer division)</span>
+    cout <span class="op">&lt;&lt;</span> a <span class="op">%</span> b  <span class="op">&lt;&lt;</span> endl<span class="op">;</span>   <span class="cm">// 1 (remainder)</span>
+
+    <span class="cm">// Relational</span>
+    cout <span class="op">&lt;&lt;</span> (a <span class="op">==</span> b) <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="cm">// 0 (false)</span>
+    cout <span class="op">&lt;&lt;</span> (a <span class="op">&gt;</span>  b) <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="cm">// 1 (true)</span>
+
+    <span class="cm">// Logical</span>
+    <span class="ty">bool</span> res <span class="op">=</span> (a <span class="op">&gt;</span> <span class="num">5</span>) <span class="op">&amp;&amp;</span> (b <span class="op">&lt;</span> <span class="num">5</span>)<span class="op">;</span>  <span class="cm">// true</span>
+
+    <span class="cm">// Increment</span>
+    a<span class="op">++;</span>   <span class="cm">// a becomes 11 (post-increment)</span>
+    <span class="op">++</span>b<span class="op">;</span>   <span class="cm">// b becomes 4 (pre-increment)</span>
+
+    <span class="cm">// Ternary</span>
+    <span class="ty">string</span> status <span class="op">=</span> (a <span class="op">&gt;</span> b) ? <span class="str">"Bigger"</span> <span class="op">:</span> <span class="str">"Smaller"</span><span class="op">;</span>
+
+    <span class="cm">// Compound assignment</span>
+    a <span class="op">+=</span> <span class="num">5</span><span class="op">;</span>   <span class="cm">// a = a + 5</span>
+
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "<strong>Integer division</strong> truncates: <code>10/3 = 3</code>. For decimal result: cast to float first",
+          "<code>%</code> (modulus) only works with integers",
+          "<code>&&</code> short-circuits: if left is false, right is not evaluated",
+          "<code>a++</code> returns old value then increments; <code>++a</code> increments first then returns",
+          "Ternary is shorthand for simple if-else — don't nest them!"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "What is the result of 17 % 5 in C++?",
+        opts: ["3", "2", "1", "4"],
+        ans: 1
+      }
+    ]
+  },
+  {
+    id: "control",
+    num: "04",
+    title: "Control Structures",
+    subtitle: "if, switch, and loops",
+    cards: [
+      {
+        type: "concept",
+        title: "Decision Making & Loops",
+        content: `
+          <p>Control structures change the flow of execution based on conditions:</p>
+          <ul>
+            <li><strong>if / else if / else</strong> — Conditional branching</li>
+            <li><strong>switch</strong> — Multi-branch on a single value</li>
+            <li><strong>for</strong> — Loop when count is known</li>
+            <li><strong>while</strong> — Loop while condition is true</li>
+            <li><strong>do-while</strong> — Execute at least once, then check</li>
+          </ul>
+          <div class="note">Use <strong>break</strong> to exit a loop/switch early, and <strong>continue</strong> to skip to the next iteration.</div>
+        `
+      },
+      {
+        type: "code",
+        title: "Control Structures Examples",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="ty">int</span> score <span class="op">=</span> <span class="num">75</span><span class="op">;</span>
+
+    <span class="cm">// if / else if / else</span>
+    <span class="kw">if</span> (score <span class="op">&gt;=</span> <span class="num">90</span>)      cout <span class="op">&lt;&lt;</span> <span class="str">"A"</span><span class="op">;</span>
+    <span class="kw">else if</span> (score <span class="op">&gt;=</span> <span class="num">75</span>) cout <span class="op">&lt;&lt;</span> <span class="str">"B"</span><span class="op">;</span>
+    <span class="kw">else if</span> (score <span class="op">&gt;=</span> <span class="num">60</span>) cout <span class="op">&lt;&lt;</span> <span class="str">"C"</span><span class="op">;</span>
+    <span class="kw">else</span>                 cout <span class="op">&lt;&lt;</span> <span class="str">"F"</span><span class="op">;</span>
+
+    <span class="cm">// switch</span>
+    <span class="ty">int</span> day <span class="op">=</span> <span class="num">2</span><span class="op">;</span>
+    <span class="kw">switch</span>(day) <span class="op">{</span>
+        <span class="kw">case</span> <span class="num">1</span><span class="op">:</span> cout <span class="op">&lt;&lt;</span> <span class="str">"Mon"</span><span class="op">;</span> <span class="kw">break</span><span class="op">;</span>
+        <span class="kw">case</span> <span class="num">2</span><span class="op">:</span> cout <span class="op">&lt;&lt;</span> <span class="str">"Tue"</span><span class="op">;</span> <span class="kw">break</span><span class="op">;</span>
+        <span class="kw">default</span><span class="op">:</span> cout <span class="op">&lt;&lt;</span> <span class="str">"Other"</span><span class="op">;</span>
+    <span class="op">}</span>
+
+    <span class="cm">// for loop</span>
+    <span class="kw">for</span> (<span class="ty">int</span> i <span class="op">=</span> <span class="num">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="num">5</span><span class="op">;</span> i<span class="op">++)</span>
+        cout <span class="op">&lt;&lt;</span> i <span class="op">&lt;&lt;</span> <span class="str">" "</span><span class="op">;</span>   <span class="cm">// 0 1 2 3 4</span>
+
+    <span class="cm">// while loop</span>
+    <span class="ty">int</span> n <span class="op">=</span> <span class="num">1</span><span class="op">;</span>
+    <span class="kw">while</span> (n <span class="op">&lt;=</span> <span class="num">3</span>) <span class="op">{</span>
+        cout <span class="op">&lt;&lt;</span> n<span class="op">++</span> <span class="op">&lt;&lt;</span> <span class="str">" "</span><span class="op">;</span>   <span class="cm">// 1 2 3</span>
+    <span class="op">}</span>
+
+    <span class="cm">// do-while (always runs at least once)</span>
+    <span class="ty">int</span> x <span class="op">=</span> <span class="num">0</span><span class="op">;</span>
+    <span class="kw">do</span> <span class="op">{</span>
+        cout <span class="op">&lt;&lt;</span> <span class="str">"Runs once even if false"</span><span class="op">;</span>
+    <span class="op">}</span> <span class="kw">while</span> (x <span class="op">&gt;</span> <span class="num">10</span>)<span class="op">;</span>
+
+    <span class="cm">// Range-based for (C++11+)</span>
+    <span class="ty">int</span> arr[] <span class="op">=</span> <span class="op">{</span><span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span><span class="op">};</span>
+    <span class="kw">for</span> (<span class="kw">auto</span> val <span class="op">:</span> arr) cout <span class="op">&lt;&lt;</span> val <span class="op">&lt;&lt;</span> <span class="str">" "</span><span class="op">;</span>
+
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "Always add <strong>break</strong> in switch cases or execution falls through to the next case",
+          "<strong>do-while</strong> guarantees at least one execution — useful for menu loops",
+          "Prefer <strong>range-based for</strong> when iterating over arrays/containers (C++11+)",
+          "Nested loops: the inner loop completes fully for each outer iteration",
+          "<strong>continue</strong> skips the rest of the current iteration and moves to the next"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "Which loop always executes at least once?",
+        opts: ["for loop", "while loop", "do-while loop", "range-based for"],
+        ans: 2
+      }
+    ]
+  },
+  {
+    id: "functions",
+    num: "05",
+    title: "Functions",
+    subtitle: "Reusable blocks of code",
+    cards: [
+      {
+        type: "concept",
+        title: "Function Anatomy",
+        content: `
+          <p>A function is a named block of code that performs a specific task. Benefits:</p>
+          <ul>
+            <li><strong>Reusability</strong> — Write once, call many times</li>
+            <li><strong>Modularity</strong> — Break complex problems into smaller parts</li>
+            <li><strong>Readability</strong> — Named functions document intent</li>
+          </ul>
+          <p style="margin-top:10px;">Function anatomy: <code>returnType functionName(parameters) { body }</code></p>
+          <div class="note">A function must be <strong>declared</strong> before it's called, or use a <strong>prototype</strong> (forward declaration).</div>
+        `
+      },
+      {
+        type: "code",
+        title: "Functions, Overloading & Default Args",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="cm">// Function prototype (forward declaration)</span>
+<span class="ty">int</span> <span class="fn">add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b)<span class="op">;</span>
+
+<span class="cm">// Pass by value — original not changed</span>
+<span class="ty">void</span> <span class="fn">square</span>(<span class="ty">int</span> x) <span class="op">{</span>
+    x <span class="op">=</span> x <span class="op">*</span> x<span class="op">;</span>  <span class="cm">// local copy only</span>
+<span class="op">}</span>
+
+<span class="cm">// Pass by reference — original IS changed</span>
+<span class="ty">void</span> <span class="fn">squareRef</span>(<span class="ty">int</span><span class="op">&amp;</span> x) <span class="op">{</span>
+    x <span class="op">=</span> x <span class="op">*</span> x<span class="op">;</span>
+<span class="op">}</span>
+
+<span class="cm">// Default parameters</span>
+<span class="ty">void</span> <span class="fn">greet</span>(<span class="ty">string</span> name, <span class="ty">string</span> msg <span class="op">=</span> <span class="str">"Hello"</span>) <span class="op">{</span>
+    cout <span class="op">&lt;&lt;</span> msg <span class="op">&lt;&lt;</span> <span class="str">" "</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+<span class="op">}</span>
+
+<span class="cm">// Function overloading — same name, different params</span>
+<span class="ty">double</span> <span class="fn">add</span>(<span class="ty">double</span> a, <span class="ty">double</span> b) <span class="op">{</span> <span class="kw">return</span> a <span class="op">+</span> b<span class="op">;</span> <span class="op">}</span>
+
+<span class="cm">// Inline function (hint to compiler)</span>
+<span class="kw">inline</span> <span class="ty">int</span> <span class="fn">cube</span>(<span class="ty">int</span> x) <span class="op">{</span> <span class="kw">return</span> x<span class="op">*</span>x<span class="op">*</span>x<span class="op">;</span> <span class="op">}</span>
+
+<span class="cm">// Recursive function</span>
+<span class="ty">int</span> <span class="fn">factorial</span>(<span class="ty">int</span> n) <span class="op">{</span>
+    <span class="kw">if</span> (n <span class="op">&lt;=</span> <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span><span class="op">;</span>
+    <span class="kw">return</span> n <span class="op">*</span> <span class="fn">factorial</span>(n <span class="op">-</span> <span class="num">1</span>)<span class="op">;</span>
+<span class="op">}</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    cout <span class="op">&lt;&lt;</span> <span class="fn">add</span>(<span class="num">3</span>, <span class="num">4</span>) <span class="op">&lt;&lt;</span> endl<span class="op">;</span>        <span class="cm">// 7</span>
+    cout <span class="op">&lt;&lt;</span> <span class="fn">factorial</span>(<span class="num">5</span>) <span class="op">&lt;&lt;</span> endl<span class="op">;</span>    <span class="cm">// 120</span>
+    <span class="fn">greet</span>(<span class="str">"Alice"</span>)<span class="op">;</span>                    <span class="cm">// Hello Alice</span>
+    <span class="fn">greet</span>(<span class="str">"Bob"</span>, <span class="str">"Hi"</span>)<span class="op">;</span>               <span class="cm">// Hi Bob</span>
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>
+
+<span class="ty">int</span> <span class="fn">add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b) <span class="op">{</span> <span class="kw">return</span> a <span class="op">+</span> b<span class="op">;</span> <span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "<strong>Pass by value</strong>: a copy is made — original stays unchanged",
+          "<strong>Pass by reference (&)</strong>: no copy — original is modified directly",
+          "<strong>Overloading</strong>: multiple functions with the same name but different parameter types/counts",
+          "<strong>Default parameters</strong> must be at the end of the parameter list",
+          "Recursive functions need a <strong>base case</strong> to stop — otherwise infinite recursion!"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "What does pass-by-reference allow a function to do?",
+        opts: ["Create a copy of the argument", "Modify the original variable", "Return multiple values", "Inline the function"],
+        ans: 1
+      }
+    ]
+  },
+  {
+    id: "arrays",
+    num: "06",
+    title: "Arrays & Strings",
+    subtitle: "Collections of data",
+    cards: [
+      {
+        type: "concept",
+        title: "Arrays & Strings Overview",
+        content: `
+          <p><strong>Arrays</strong> store multiple values of the same type in contiguous memory. They are fixed-size.</p>
+          <p style="margin-top:8px;"><strong>Strings</strong> in C++ come in two forms:</p>
+          <ul>
+            <li><strong>C-style strings</strong>: char arrays, e.g. <code>char name[] = "Alice";</code></li>
+            <li><strong>std::string</strong>: safer, feature-rich class from &lt;string&gt;</li>
+          </ul>
+          <div class="warn">⚠️ Arrays don't store their size — always track it separately or use vectors instead.</div>
+        `
+      },
+      {
+        type: "code",
+        title: "Arrays & String Operations",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="cm">// 1D Array</span>
+    <span class="ty">int</span> nums[<span class="num">5</span>] <span class="op">=</span> <span class="op">{</span><span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span><span class="op">};</span>
+    cout <span class="op">&lt;&lt;</span> nums[<span class="num">0</span>] <span class="op">&lt;&lt;</span> endl<span class="op">;</span>   <span class="cm">// 10 (0-indexed)</span>
+
+    <span class="cm">// Iterate array</span>
+    <span class="kw">for</span> (<span class="ty">int</span> i <span class="op">=</span> <span class="num">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="num">5</span><span class="op">;</span> i<span class="op">++)</span>
+        cout <span class="op">&lt;&lt;</span> nums[i] <span class="op">&lt;&lt;</span> <span class="str">" "</span><span class="op">;</span>
+
+    <span class="cm">// 2D Array (matrix)</span>
+    <span class="ty">int</span> matrix[<span class="num">2</span>][<span class="num">3</span>] <span class="op">=</span> <span class="op">{{</span><span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span><span class="op">},{</span><span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span><span class="op">}};</span>
+    cout <span class="op">&lt;&lt;</span> matrix[<span class="num">1</span>][<span class="num">2</span>] <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="cm">// 6</span>
+
+    <span class="cm">// std::string operations</span>
+    <span class="ty">string</span> s1 <span class="op">=</span> <span class="str">"Hello"</span><span class="op">;</span>
+    <span class="ty">string</span> s2 <span class="op">=</span> <span class="str">"World"</span><span class="op">;</span>
+
+    <span class="ty">string</span> s3 <span class="op">=</span> s1 <span class="op">+</span> <span class="str">" "</span> <span class="op">+</span> s2<span class="op">;</span>    <span class="cm">// Concatenate</span>
+    cout <span class="op">&lt;&lt;</span> s3.<span class="fn">length</span>() <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="cm">// 11</span>
+    cout <span class="op">&lt;&lt;</span> s3.<span class="fn">substr</span>(<span class="num">0</span>,<span class="num">5</span>) <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="cm">// "Hello"</span>
+    cout <span class="op">&lt;&lt;</span> s3.<span class="fn">find</span>(<span class="str">"World"</span>) <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="cm">// 6</span>
+    s3.<span class="fn">replace</span>(<span class="num">6</span>, <span class="num">5</span>, <span class="str">"C++"</span>)<span class="op">;</span>  <span class="cm">// "Hello C++"</span>
+
+    <span class="cm">// Convert string to int</span>
+    <span class="ty">string</span> num <span class="op">=</span> <span class="str">"42"</span><span class="op">;</span>
+    <span class="ty">int</span> n <span class="op">=</span> <span class="fn">stoi</span>(num)<span class="op">;</span>   <span class="cm">// string to int</span>
+    <span class="ty">string</span> back <span class="op">=</span> <span class="fn">to_string</span>(n)<span class="op">;</span>  <span class="cm">// int to string</span>
+
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "Arrays are <strong>0-indexed</strong>: first element is at index 0",
+          "Array size must be known at compile time (unless dynamic)",
+          "Accessing out-of-bounds index causes <strong>undefined behavior</strong>",
+          "Use <strong>std::string</strong> over char arrays — it's safer and easier",
+          "Key string methods: <code>length()</code>, <code>substr()</code>, <code>find()</code>, <code>replace()</code>, <code>stoi()</code>, <code>to_string()</code>"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "What is the index of the LAST element in an array of size 5?",
+        opts: ["5", "4", "0", "6"],
+        ans: 1
+      }
+    ]
+  },
+  {
+    id: "pointers",
+    num: "07",
+    title: "Pointers & References",
+    subtitle: "Working with memory addresses",
+    cards: [
+      {
+        type: "concept",
+        title: "Pointers vs References",
+        content: `
+          <p>A <strong>pointer</strong> stores the memory address of another variable. A <strong>reference</strong> is an alias — another name for the same variable.</p>
+          <ul>
+            <li><code>int* p</code> — declares a pointer to int</li>
+            <li><code>&amp;x</code> — address-of operator (gets memory address)</li>
+            <li><code>*p</code> — dereference operator (gets value at address)</li>
+            <li><code>int&amp; r = x</code> — reference to x</li>
+          </ul>
+          <div class="warn">⚠️ Always initialize pointers. An uninitialized pointer (<em>wild pointer</em>) causes crashes. Set to <code>nullptr</code> if not yet assigned.</div>
+        `
+      },
+      {
+        type: "code",
+        title: "Pointers, References & Dynamic Memory",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="ty">int</span> x <span class="op">=</span> <span class="num">10</span><span class="op">;</span>
+
+    <span class="cm">// Pointer</span>
+    <span class="ty">int</span><span class="op">*</span> p <span class="op">=</span> <span class="op">&amp;</span>x<span class="op">;</span>        <span class="cm">// p holds address of x</span>
+    cout <span class="op">&lt;&lt;</span> p <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="cm">// memory address</span>
+    cout <span class="op">&lt;&lt;</span> <span class="op">*</span>p <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="cm">// 10 (value at address)</span>
+    <span class="op">*</span>p <span class="op">=</span> <span class="num">20</span><span class="op">;</span>            <span class="cm">// changes x to 20!</span>
+
+    <span class="cm">// Reference</span>
+    <span class="ty">int</span><span class="op">&amp;</span> r <span class="op">=</span> x<span class="op">;</span>
+    r <span class="op">=</span> <span class="num">30</span><span class="op">;</span>            <span class="cm">// x is now 30</span>
+
+    <span class="cm">// Null pointer (safe default)</span>
+    <span class="ty">int</span><span class="op">*</span> safeP <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span>
+
+    <span class="cm">// Pointer to array</span>
+    <span class="ty">int</span> arr[] <span class="op">=</span> <span class="op">{</span><span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span><span class="op">};</span>
+    <span class="ty">int</span><span class="op">*</span> ap <span class="op">=</span> arr<span class="op">;</span>     <span class="cm">// array name = pointer to first elem</span>
+    cout <span class="op">&lt;&lt;</span> <span class="op">*(</span>ap <span class="op">+</span> <span class="num">1</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="cm">// 2 (pointer arithmetic)</span>
+
+    <span class="cm">// Dynamic memory allocation</span>
+    <span class="ty">int</span><span class="op">*</span> dyn <span class="op">=</span> <span class="kw">new</span> <span class="ty">int</span>(<span class="num">99</span>)<span class="op">;</span>  <span class="cm">// allocate on heap</span>
+    cout <span class="op">&lt;&lt;</span> <span class="op">*</span>dyn <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    <span class="kw">delete</span> dyn<span class="op">;</span>                 <span class="cm">// ALWAYS free heap memory!</span>
+    dyn <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span>
+
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "<code>*</code> in declaration: pointer type. <code>*</code> in expression: dereference",
+          "References cannot be null and cannot be reassigned after initialization",
+          "Pointers can be null, reassigned, and do arithmetic",
+          "Every <code>new</code> must be paired with a <code>delete</code> — else memory leak!",
+          "Array name is a pointer to its first element"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "What does the dereference operator (*) do?",
+        opts: ["Gets the address of a variable", "Gets the value stored at a memory address", "Declares a pointer", "Deletes a pointer"],
+        ans: 1
+      }
+    ]
+  },
+  {
+    id: "oop",
+    num: "08",
+    title: "OOP: Classes & Objects",
+    subtitle: "Encapsulation, constructors, destructors",
+    cards: [
+      {
+        type: "concept",
+        title: "Classes & Objects",
+        content: `
+          <p>A <strong>class</strong> is a blueprint; an <strong>object</strong> is an instance of that blueprint. OOP encapsulates data and behaviour together.</p>
+          <ul>
+            <li><strong>Attributes</strong> (data members): variables inside a class</li>
+            <li><strong>Methods</strong> (member functions): functions inside a class</li>
+            <li><strong>Access specifiers</strong>: <code>public</code>, <code>private</code>, <code>protected</code></li>
+            <li><strong>Constructor</strong>: special method called when object is created</li>
+            <li><strong>Destructor</strong>: called when object goes out of scope</li>
+          </ul>
+          <div class="note">Encapsulation = keeping data <code>private</code> and providing <code>public</code> getters/setters.</div>
+        `
+      },
+      {
+        type: "code",
+        title: "Class with Constructor & Destructor",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="kw">class</span> <span class="ty">Student</span> <span class="op">{</span>
+<span class="kw">private</span><span class="op">:</span>
+    <span class="ty">string</span> name<span class="op">;</span>
+    <span class="ty">int</span> age<span class="op">;</span>
+    <span class="ty">double</span> gpa<span class="op">;</span>
+
+<span class="kw">public</span><span class="op">:</span>
+    <span class="cm">// Constructor (same name as class, no return type)</span>
+    <span class="fn">Student</span>(<span class="ty">string</span> n, <span class="ty">int</span> a, <span class="ty">double</span> g)
+        <span class="op">:</span> name(n), age(a), gpa(g) <span class="op">{</span>    <span class="cm">// initializer list</span>
+        cout <span class="op">&lt;&lt;</span> <span class="str">"Student created: "</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    <span class="op">}</span>
+
+    <span class="cm">// Default constructor</span>
+    <span class="fn">Student</span>() <span class="op">:</span> name(<span class="str">"Unknown"</span>), age(<span class="num">0</span>), gpa(<span class="num">0.0</span>) <span class="op">{}</span>
+
+    <span class="cm">// Destructor</span>
+    <span class="op">~</span><span class="fn">Student</span>() <span class="op">{</span>
+        cout <span class="op">&lt;&lt;</span> <span class="str">"Student "</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="str">" destroyed."</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    <span class="op">}</span>
+
+    <span class="cm">// Getters (accessor methods)</span>
+    <span class="ty">string</span> <span class="fn">getName</span>() <span class="kw">const</span> <span class="op">{</span> <span class="kw">return</span> name<span class="op">;</span> <span class="op">}</span>
+    <span class="ty">int</span>    <span class="fn">getAge</span>()  <span class="kw">const</span> <span class="op">{</span> <span class="kw">return</span> age<span class="op">;</span>  <span class="op">}</span>
+
+    <span class="cm">// Setter with validation</span>
+    <span class="ty">void</span> <span class="fn">setGPA</span>(<span class="ty">double</span> g) <span class="op">{</span>
+        <span class="kw">if</span> (g <span class="op">&gt;=</span> <span class="num">0.0</span> <span class="op">&amp;&amp;</span> g <span class="op">&lt;=</span> <span class="num">4.0</span>) gpa <span class="op">=</span> g<span class="op">;</span>
+    <span class="op">}</span>
+
+    <span class="ty">void</span> <span class="fn">display</span>() <span class="kw">const</span> <span class="op">{</span>
+        cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="str">", Age: "</span> <span class="op">&lt;&lt;</span> age
+             <span class="op">&lt;&lt;</span> <span class="str">", GPA: "</span> <span class="op">&lt;&lt;</span> gpa <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    <span class="op">}</span>
+<span class="op">};</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="ty">Student</span> s1(<span class="str">"Alice"</span>, <span class="num">20</span>, <span class="num">3.8</span>)<span class="op">;</span>  <span class="cm">// calls constructor</span>
+    s1.<span class="fn">display</span>()<span class="op">;</span>
+    s1.<span class="fn">setGPA</span>(<span class="num">3.9</span>)<span class="op">;</span>
+
+    <span class="ty">Student</span> s2<span class="op">;</span>   <span class="cm">// calls default constructor</span>
+
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>  <span class="cm">// destructors called automatically here</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "<strong>private</strong>: only accessible inside the class. <strong>public</strong>: accessible from anywhere",
+          "Constructor has no return type and the same name as the class",
+          "Destructor starts with <code>~</code>, no params, no return type",
+          "Initializer list <code>: member(val)</code> is more efficient than assigning in body",
+          "<code>const</code> after method signature means it won't modify the object"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "Which access specifier makes members accessible only within the class?",
+        opts: ["public", "protected", "private", "internal"],
+        ans: 2
+      }
+    ]
+  },
+  {
+    id: "inheritance",
+    num: "09",
+    title: "Inheritance",
+    subtitle: "Reusing and extending classes",
+    cards: [
+      {
+        type: "concept",
+        title: "What is Inheritance?",
+        content: `
+          <p>Inheritance lets a <strong>derived class</strong> (child) inherit properties and methods from a <strong>base class</strong> (parent). It models "is-a" relationships.</p>
+          <ul>
+            <li><strong>Single</strong>: one parent</li>
+            <li><strong>Multilevel</strong>: A → B → C</li>
+            <li><strong>Multiple</strong>: inherits from multiple parents</li>
+            <li><strong>Hierarchical</strong>: multiple children, one parent</li>
+          </ul>
+          <div class="note">Inheritance types by access: <code>public</code> (most common), <code>protected</code>, <code>private</code>. Default is <code>private</code> for class and <code>public</code> for struct.</div>
+        `
+      },
+      {
+        type: "code",
+        title: "Inheritance Example",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="cm">// Base class</span>
+<span class="kw">class</span> <span class="ty">Animal</span> <span class="op">{</span>
+<span class="kw">protected</span><span class="op">:</span>
+    <span class="ty">string</span> name<span class="op">;</span>
+<span class="kw">public</span><span class="op">:</span>
+    <span class="fn">Animal</span>(<span class="ty">string</span> n) <span class="op">:</span> name(n) <span class="op">{}</span>
+    <span class="ty">void</span> <span class="fn">eat</span>()  <span class="op">{</span> cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="str">" eats."</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span>
+    <span class="ty">void</span> <span class="fn">sleep</span>()<span class="op">{</span> cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="str">" sleeps."</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span>
+<span class="op">};</span>
+
+<span class="cm">// Derived class</span>
+<span class="kw">class</span> <span class="ty">Dog</span> <span class="op">:</span> <span class="kw">public</span> <span class="ty">Animal</span> <span class="op">{</span>  <span class="cm">// public inheritance</span>
+<span class="kw">private</span><span class="op">:</span>
+    <span class="ty">string</span> breed<span class="op">;</span>
+<span class="kw">public</span><span class="op">:</span>
+    <span class="cm">// Call base constructor via initializer list</span>
+    <span class="fn">Dog</span>(<span class="ty">string</span> n, <span class="ty">string</span> b) <span class="op">:</span> <span class="fn">Animal</span>(n), breed(b) <span class="op">{}</span>
+
+    <span class="cm">// New method specific to Dog</span>
+    <span class="ty">void</span> <span class="fn">bark</span>() <span class="op">{</span> cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="str">" barks! Woof!"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span>
+
+    <span class="cm">// Override parent method</span>
+    <span class="ty">void</span> <span class="fn">eat</span>() <span class="op">{</span>
+        cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="str">" eats dog food."</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    <span class="op">}</span>
+<span class="op">};</span>
+
+<span class="cm">// Multilevel inheritance</span>
+<span class="kw">class</span> <span class="ty">GoldenRetriever</span> <span class="op">:</span> <span class="kw">public</span> <span class="ty">Dog</span> <span class="op">{</span>
+<span class="kw">public</span><span class="op">:</span>
+    <span class="fn">GoldenRetriever</span>(<span class="ty">string</span> n) <span class="op">:</span> <span class="fn">Dog</span>(n, <span class="str">"Golden"</span>) <span class="op">{}</span>
+    <span class="ty">void</span> <span class="fn">fetch</span>() <span class="op">{</span> cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="str">" fetches the ball!"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span>
+<span class="op">};</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="ty">Dog</span> dog(<span class="str">"Rex"</span>, <span class="str">"Labrador"</span>)<span class="op">;</span>
+    dog.<span class="fn">eat</span>()<span class="op">;</span>    <span class="cm">// Dog's eat()</span>
+    dog.<span class="fn">sleep</span>()<span class="op">;</span>  <span class="cm">// Inherited from Animal</span>
+    dog.<span class="fn">bark</span>()<span class="op">;</span>   <span class="cm">// Dog's own method</span>
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "<code>protected</code> members are accessible in derived classes but not outside",
+          "Derived class constructor must call base class constructor",
+          "Derived class can <strong>override</strong> base class methods",
+          "Use <code>Base::method()</code> to explicitly call the base class version",
+          "Multiple inheritance can cause the <strong>diamond problem</strong> — use virtual inheritance to fix"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "Which access specifier allows derived classes to access members, but not outside code?",
+        opts: ["public", "private", "protected", "friend"],
+        ans: 2
+      }
+    ]
+  },
+  {
+    id: "polymorphism",
+    num: "10",
+    title: "Polymorphism",
+    subtitle: "One interface, many behaviours",
+    cards: [
+      {
+        type: "concept",
+        title: "Compile-time vs Runtime Polymorphism",
+        content: `
+          <p><strong>Polymorphism</strong> means "many forms." In C++:</p>
+          <ul>
+            <li><strong>Compile-time</strong>: Function overloading, operator overloading (resolved at compile time)</li>
+            <li><strong>Runtime</strong>: Virtual functions + base class pointers (resolved at run time)</li>
+          </ul>
+          <p style="margin-top:8px;">The key ingredients for runtime polymorphism:</p>
+          <ul>
+            <li><code>virtual</code> keyword in base class method</li>
+            <li>Base class <strong>pointer/reference</strong> pointing to derived object</li>
+            <li><strong>Pure virtual</strong> functions make a class abstract: <code>virtual void f() = 0;</code></li>
+          </ul>
+          <div class="note">💡 Always make the base class destructor <code>virtual</code> when using polymorphism!</div>
+        `
+      },
+      {
+        type: "code",
+        title: "Virtual Functions & Abstract Classes",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="cm">// Abstract base class (has pure virtual function)</span>
+<span class="kw">class</span> <span class="ty">Shape</span> <span class="op">{</span>
+<span class="kw">public</span><span class="op">:</span>
+    <span class="kw">virtual</span> <span class="ty">double</span> <span class="fn">area</span>() <span class="op">=</span> <span class="num">0</span><span class="op">;</span>    <span class="cm">// pure virtual</span>
+    <span class="kw">virtual</span> <span class="ty">void</span> <span class="fn">describe</span>() <span class="op">{</span>
+        cout <span class="op">&lt;&lt;</span> <span class="str">"I am a shape with area: "</span>
+             <span class="op">&lt;&lt;</span> <span class="fn">area</span>() <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    <span class="op">}</span>
+    <span class="kw">virtual</span> <span class="op">~</span><span class="fn">Shape</span>() <span class="op">{}</span>           <span class="cm">// virtual destructor!</span>
+<span class="op">};</span>
+
+<span class="kw">class</span> <span class="ty">Circle</span> <span class="op">:</span> <span class="kw">public</span> <span class="ty">Shape</span> <span class="op">{</span>
+    <span class="ty">double</span> r<span class="op">;</span>
+<span class="kw">public</span><span class="op">:</span>
+    <span class="fn">Circle</span>(<span class="ty">double</span> r) <span class="op">:</span> r(r) <span class="op">{}</span>
+    <span class="ty">double</span> <span class="fn">area</span>() <span class="kw">override</span> <span class="op">{</span> <span class="kw">return</span> <span class="num">3.14159</span> <span class="op">*</span> r <span class="op">*</span> r<span class="op">;</span> <span class="op">}</span>
+<span class="op">};</span>
+
+<span class="kw">class</span> <span class="ty">Rectangle</span> <span class="op">:</span> <span class="kw">public</span> <span class="ty">Shape</span> <span class="op">{</span>
+    <span class="ty">double</span> w, h<span class="op">;</span>
+<span class="kw">public</span><span class="op">:</span>
+    <span class="fn">Rectangle</span>(<span class="ty">double</span> w, <span class="ty">double</span> h) <span class="op">:</span> w(w), h(h) <span class="op">{}</span>
+    <span class="ty">double</span> <span class="fn">area</span>() <span class="kw">override</span> <span class="op">{</span> <span class="kw">return</span> w <span class="op">*</span> h<span class="op">;</span> <span class="op">}</span>
+<span class="op">};</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="ty">Shape</span><span class="op">*</span> shapes[] <span class="op">=</span> <span class="op">{</span>
+        <span class="kw">new</span> <span class="ty">Circle</span>(<span class="num">5</span>),
+        <span class="kw">new</span> <span class="ty">Rectangle</span>(<span class="num">4</span>, <span class="num">6</span>)
+    <span class="op">};</span>
+
+    <span class="kw">for</span> (<span class="kw">auto</span> s <span class="op">:</span> shapes) <span class="op">{</span>
+        s<span class="op">-&gt;</span><span class="fn">describe</span>()<span class="op">;</span>   <span class="cm">// runtime polymorphism!</span>
+        <span class="kw">delete</span> s<span class="op">;</span>
+    <span class="op">}</span>
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "<code>virtual</code> enables runtime method dispatch via vtable",
+          "<code>override</code> keyword (C++11) prevents accidental typo bugs",
+          "Abstract classes cannot be instantiated directly",
+          "Pure virtual function: <code>= 0</code> in declaration — must be overridden",
+          "Without virtual destructor, deleting derived through base pointer causes memory leak"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "What does a pure virtual function look like?",
+        opts: ["virtual void f() {}", "void f() = 0;", "virtual void f() = 0;", "abstract void f();"],
+        ans: 2
+      }
+    ]
+  },
+  {
+    id: "fileio",
+    num: "11",
+    title: "File Handling",
+    subtitle: "Reading and writing files",
+    cards: [
+      {
+        type: "concept",
+        title: "File I/O Overview",
+        content: `
+          <p>C++ file handling uses the <code>&lt;fstream&gt;</code> library with three classes:</p>
+          <ul>
+            <li><strong>ofstream</strong> — Output (write to file)</li>
+            <li><strong>ifstream</strong> — Input (read from file)</li>
+            <li><strong>fstream</strong> — Both read and write</li>
+          </ul>
+          <p style="margin-top:8px;">File modes (flags):</p>
+          <ul>
+            <li><code>ios::out</code> — write (default for ofstream)</li>
+            <li><code>ios::in</code> — read</li>
+            <li><code>ios::app</code> — append to end</li>
+            <li><code>ios::trunc</code> — clear file on open</li>
+            <li><code>ios::binary</code> — binary mode</li>
+          </ul>
+        `
+      },
+      {
+        type: "code",
+        title: "Writing & Reading Files",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;fstream&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="cm">// --- WRITE to file ---</span>
+    <span class="ty">ofstream</span> outFile(<span class="str">"data.txt"</span>)<span class="op">;</span>
+    <span class="kw">if</span> (outFile.<span class="fn">is_open</span>()) <span class="op">{</span>
+        outFile <span class="op">&lt;&lt;</span> <span class="str">"Name: Alice"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+        outFile <span class="op">&lt;&lt;</span> <span class="str">"Age: 20"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+        outFile.<span class="fn">close</span>()<span class="op">;</span>
+    <span class="op">}</span>
+
+    <span class="cm">// --- READ from file ---</span>
+    <span class="ty">ifstream</span> inFile(<span class="str">"data.txt"</span>)<span class="op">;</span>
+    <span class="ty">string</span> line<span class="op">;</span>
+    <span class="kw">while</span> (<span class="fn">getline</span>(inFile, line)) <span class="op">{</span>
+        cout <span class="op">&lt;&lt;</span> line <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    <span class="op">}</span>
+    inFile.<span class="fn">close</span>()<span class="op">;</span>
+
+    <span class="cm">// --- APPEND to file ---</span>
+    <span class="ty">ofstream</span> appFile(<span class="str">"data.txt"</span>, <span class="kw">ios</span><span class="op">::</span>app)<span class="op">;</span>
+    appFile <span class="op">&lt;&lt;</span> <span class="str">"GPA: 3.9"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    appFile.<span class="fn">close</span>()<span class="op">;</span>
+
+    <span class="cm">// --- Check if file exists ---</span>
+    <span class="ty">ifstream</span> check(<span class="str">"missing.txt"</span>)<span class="op">;</span>
+    <span class="kw">if</span> (<span class="op">!</span>check) <span class="op">{</span>
+        cout <span class="op">&lt;&lt;</span> <span class="str">"File not found!"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+    <span class="op">}</span>
+
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "Always check <code>is_open()</code> before reading/writing",
+          "Always <code>close()</code> files when done — or use RAII (file closes when object goes out of scope)",
+          "<code>getline(file, str)</code> reads a whole line including spaces",
+          "<code>ios::app</code> appends; without it, the file is overwritten",
+          "<code>eof()</code> returns true when end of file is reached"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "Which class is used to read from a file in C++?",
+        opts: ["ofstream", "fstream", "iostream", "ifstream"],
+        ans: 3
+      }
+    ]
+  },
+  {
+    id: "stl",
+    num: "12",
+    title: "STL",
+    subtitle: "Vectors, Maps, Sets & more",
+    cards: [
+      {
+        type: "concept",
+        title: "Standard Template Library Overview",
+        content: `
+          <p>The STL provides ready-made, generic data structures and algorithms:</p>
+          <ul>
+            <li><strong>vector</strong> — Dynamic array; random access</li>
+            <li><strong>list</strong> — Doubly linked list; fast insert/delete</li>
+            <li><strong>map</strong> — Key-value pairs, sorted by key (BST)</li>
+            <li><strong>unordered_map</strong> — Key-value pairs, hash table (O(1) avg)</li>
+            <li><strong>set</strong> — Unique sorted elements</li>
+            <li><strong>stack</strong> — LIFO container</li>
+            <li><strong>queue</strong> — FIFO container</li>
+            <li><strong>algorithm</strong> — sort, find, count, reverse, etc.</li>
+          </ul>
+        `
+      },
+      {
+        type: "code",
+        title: "STL Examples",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;vector&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;map&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;set&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;algorithm&gt;</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="cm">// --- VECTOR ---</span>
+    <span class="ty">vector</span><span class="op">&lt;</span><span class="ty">int</span><span class="op">&gt;</span> v <span class="op">=</span> <span class="op">{</span><span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">5</span><span class="op">};</span>
+    v.<span class="fn">push_back</span>(<span class="num">9</span>)<span class="op">;</span>          <span class="cm">// add to end</span>
+    v.<span class="fn">pop_back</span>()<span class="op">;</span>           <span class="cm">// remove from end</span>
+    <span class="fn">sort</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>())<span class="op">;</span> <span class="cm">// sort ascending</span>
+    cout <span class="op">&lt;&lt;</span> v.<span class="fn">size</span>() <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+
+    <span class="kw">for</span> (<span class="kw">auto</span> x <span class="op">:</span> v) cout <span class="op">&lt;&lt;</span> x <span class="op">&lt;&lt;</span> <span class="str">" "</span><span class="op">;</span>
+
+    <span class="cm">// --- MAP ---</span>
+    <span class="ty">map</span><span class="op">&lt;</span><span class="ty">string</span>, <span class="ty">int</span><span class="op">&gt;</span> grades<span class="op">;</span>
+    grades[<span class="str">"Alice"</span>] <span class="op">=</span> <span class="num">90</span><span class="op">;</span>
+    grades[<span class="str">"Bob"</span>]   <span class="op">=</span> <span class="num">85</span><span class="op">;</span>
+
+    <span class="cm">// Check if key exists</span>
+    <span class="kw">if</span> (grades.<span class="fn">count</span>(<span class="str">"Alice"</span>))
+        cout <span class="op">&lt;&lt;</span> <span class="str">"Alice: "</span> <span class="op">&lt;&lt;</span> grades[<span class="str">"Alice"</span>] <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+
+    <span class="kw">for</span> (<span class="kw">auto</span><span class="op">&amp;</span> [k,v] <span class="op">:</span> grades)   <span class="cm">// structured bindings</span>
+        cout <span class="op">&lt;&lt;</span> k <span class="op">&lt;&lt;</span> <span class="str">": "</span> <span class="op">&lt;&lt;</span> v <span class="op">&lt;&lt;</span> endl<span class="op">;</span>
+
+    <span class="cm">// --- SET ---</span>
+    <span class="ty">set</span><span class="op">&lt;</span><span class="ty">int</span><span class="op">&gt;</span> s <span class="op">=</span> <span class="op">{</span><span class="num">5</span>, <span class="num">3</span>, <span class="num">1</span>, <span class="num">3</span>, <span class="num">5</span><span class="op">};</span>  <span class="cm">// duplicates removed!</span>
+    s.<span class="fn">insert</span>(<span class="num">7</span>)<span class="op">;</span>
+    <span class="cm">// s = {1, 3, 5, 7}</span>
+
+    <span class="cm">// --- ALGORITHM ---</span>
+    <span class="ty">vector</span><span class="op">&lt;</span><span class="ty">int</span><span class="op">&gt;</span> nums <span class="op">=</span> <span class="op">{</span><span class="num">5</span>,<span class="num">2</span>,<span class="num">8</span>,<span class="num">1</span><span class="op">};</span>
+    <span class="fn">reverse</span>(nums.<span class="fn">begin</span>(), nums.<span class="fn">end</span>())<span class="op">;</span>
+    <span class="ty">int</span> mx <span class="op">=</span> <span class="op">*</span><span class="fn">max_element</span>(nums.<span class="fn">begin</span>(), nums.<span class="fn">end</span>())<span class="op">;</span>
+
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "<strong>vector</strong> is the go-to container: dynamic, fast random access O(1)",
+          "<strong>map</strong> keeps keys sorted; use <strong>unordered_map</strong> for O(1) average lookup",
+          "<strong>set</strong> automatically removes duplicates and maintains sorted order",
+          "STL algorithms work on iterators — always pass <code>begin()</code> and <code>end()</code>",
+          "Use <code>auto</code> and range-based for to iterate containers cleanly"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "Which STL container automatically removes duplicates?",
+        opts: ["vector", "list", "set", "map"],
+        ans: 2
+      }
+    ]
+  },
+  {
+    id: "memory",
+    num: "13",
+    title: "Memory Management",
+    subtitle: "Stack, heap, RAII & smart pointers",
+    cards: [
+      {
+        type: "concept",
+        title: "Stack vs Heap Memory",
+        content: `
+          <p>C++ manages two memory regions:</p>
+          <ul>
+            <li><strong>Stack</strong>: Automatic storage. Local variables. Fast. Auto-freed when out of scope. Limited size.</li>
+            <li><strong>Heap</strong>: Dynamic storage. <code>new</code>/<code>delete</code>. Larger. Must be manually freed. Persists until deleted.</li>
+          </ul>
+          <p style="margin-top:8px;"><strong>RAII</strong> (Resource Acquisition Is Initialization): Tie resource lifetime to object lifetime — the constructor acquires, destructor releases.</p>
+          <p style="margin-top:8px;"><strong>Smart Pointers</strong> (C++11) automate memory management:</p>
+          <ul>
+            <li><code>unique_ptr</code> — sole ownership; auto-deletes</li>
+            <li><code>shared_ptr</code> — shared ownership; ref-counted</li>
+            <li><code>weak_ptr</code> — non-owning reference to shared_ptr</li>
+          </ul>
+          <div class="note">💡 Prefer smart pointers over raw <code>new</code>/<code>delete</code> — they prevent memory leaks!</div>
+        `
+      },
+      {
+        type: "code",
+        title: "Dynamic Memory & Smart Pointers",
+        code: `<span class="pp">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;memory&gt;</span>    <span class="cm">// for smart pointers</span>
+<span class="kw">using</span> <span class="kw2">namespace</span> <span class="ty">std</span><span class="op">;</span>
+
+<span class="kw">class</span> <span class="ty">Resource</span> <span class="op">{</span>
+<span class="kw">public</span><span class="op">:</span>
+    <span class="fn">Resource</span>()  <span class="op">{</span> cout <span class="op">&lt;&lt;</span> <span class="str">"Acquired!"</span>  <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span>
+    <span class="op">~</span><span class="fn">Resource</span>() <span class="op">{</span> cout <span class="op">&lt;&lt;</span> <span class="str">"Released!"</span>  <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span>
+    <span class="ty">void</span> <span class="fn">use</span>()  <span class="op">{</span> cout <span class="op">&lt;&lt;</span> <span class="str">"Using resource."</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span>
+<span class="op">};</span>
+
+<span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span>
+    <span class="cm">// Raw pointer (manual management)</span>
+    <span class="ty">int</span><span class="op">*</span> raw <span class="op">=</span> <span class="kw">new</span> <span class="ty">int</span>[<span class="num">5</span>]<span class="op">;</span>
+    raw[<span class="num">0</span>] <span class="op">=</span> <span class="num">42</span><span class="op">;</span>
+    <span class="kw">delete</span>[] raw<span class="op">;</span>  <span class="cm">// [] for arrays!</span>
+    raw <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span>
+
+    <span class="cm">// unique_ptr — one owner</span>
+    <span class="ty">unique_ptr</span><span class="op">&lt;</span><span class="ty">Resource</span><span class="op">&gt;</span> uptr <span class="op">=</span> <span class="fn">make_unique</span><span class="op">&lt;</span><span class="ty">Resource</span><span class="op">&gt;</span>()<span class="op">;</span>
+    uptr<span class="op">-&gt;</span><span class="fn">use</span>()<span class="op">;</span>
+    <span class="cm">// auto-deleted when uptr goes out of scope</span>
+
+    <span class="cm">// shared_ptr — multiple owners</span>
+    <span class="ty">shared_ptr</span><span class="op">&lt;</span><span class="ty">Resource</span><span class="op">&gt;</span> sp1 <span class="op">=</span> <span class="fn">make_shared</span><span class="op">&lt;</span><span class="ty">Resource</span><span class="op">&gt;</span>()<span class="op">;</span>
+    <span class="ty">shared_ptr</span><span class="op">&lt;</span><span class="ty">Resource</span><span class="op">&gt;</span> sp2 <span class="op">=</span> sp1<span class="op">;</span>  <span class="cm">// ref count = 2</span>
+    cout <span class="op">&lt;&lt;</span> sp1.<span class="fn">use_count</span>() <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="cm">// 2</span>
+    sp1.<span class="fn">reset</span>()<span class="op">;</span>                     <span class="cm">// ref count = 1</span>
+    <span class="cm">// Resource deleted when sp2 goes out of scope</span>
+
+    <span class="cm">// Memory leak example to AVOID:</span>
+    <span class="cm">// int* leak = new int(99);  // never deleted!</span>
+
+    <span class="kw">return</span> <span class="num">0</span><span class="op">;</span>
+<span class="op">}</span>`
+      },
+      {
+        type: "key",
+        title: "Key Points",
+        points: [
+          "Use <code>delete[]</code> (not <code>delete</code>) for arrays allocated with <code>new[]</code>",
+          "Memory leak = allocated memory never freed — use tools like Valgrind to detect",
+          "<code>unique_ptr</code> cannot be copied — only moved (with <code>std::move</code>)",
+          "<code>shared_ptr</code> has overhead (reference counting) — use only when needed",
+          "Modern C++: prefer <code>make_unique</code> and <code>make_shared</code> over raw <code>new</code>"
+        ]
+      },
+      {
+        type: "quiz",
+        q: "Which smart pointer allows only ONE owner of a resource?",
+        opts: ["shared_ptr", "weak_ptr", "auto_ptr", "unique_ptr"],
+        ans: 3
+      }
+    ]
+  }
+];
+
+// ===== BUILD UI =====
+const mainEl = document.getElementById('mainContent');
+const sidebarEl = document.getElementById('sidebarLinks');
+const searchInput = document.getElementById('searchInput');
+const themeToggle = document.getElementById('themeToggle');
+const expandAllBtn = document.getElementById('expandAll');
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+
+const visited = new Set();
+let allExpanded = false;
+
+function buildSidebar() {
+  TOPICS.forEach(t => {
+    const a = document.createElement('button');
+    a.className = 'sidebar-link';
+    a.dataset.target = t.id;
+    a.innerHTML = `<span class="num">${t.num}</span>${t.title}`;
+    a.addEventListener('click', () => {
+      document.getElementById(t.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      closeSidebar();
+    });
+    sidebarEl.appendChild(a);
+  });
+}
+
+function buildContent() {
+  TOPICS.forEach((t, ti) => {
+    const sec = document.createElement('section');
+    sec.className = 'topic-section visible';
+    sec.id = t.id;
+    sec.dataset.title = t.title.toLowerCase();
+    sec.dataset.subtitle = t.subtitle.toLowerCase();
+    sec.style.animationDelay = (ti * 0.06) + 's';
+
+    let cardsHTML = '';
+    t.cards.forEach((c, ci) => {
+      const tagMap = { concept: 'concept', code: 'code', key: 'key', quiz: 'quiz' };
+      const tagLabel = { concept: 'Concept', code: 'Code', key: 'Key Points', quiz: 'Quiz' };
+      const tag = tagMap[c.type] || 'concept';
+
+      let bodyHTML = '';
+      if (c.type === 'code') {
+        bodyHTML = `<div class="code-wrap">
+          <div class="code-lang">
+            <span>C++</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><code>${c.code}</code></pre>
+        </div>`;
+      } else if (c.type === 'key') {
+        bodyHTML = `<div class="key-points">${c.points.map(p => `<div class="kp-item"><div class="kp-dot"></div><p>${p}</p></div>`).join('')}</div>`;
+      } else if (c.type === 'quiz') {
+        const qid = `q-${t.id}-${ci}`;
+        bodyHTML = `
+          <p class="quiz-q">🧠 ${c.q}</p>
+          <div class="quiz-options" id="${qid}-opts">
+            ${c.opts.map((o, i) => `<div class="quiz-opt" data-idx="${i}" data-correct="${c.ans}" data-qid="${qid}" onclick="handleQuiz(this)">${o}</div>`).join('')}
+          </div>
+          <div class="quiz-result" id="${qid}-result"></div>
+          <button class="quiz-reset" id="${qid}-reset" onclick="resetQuiz('${qid}')">Try Again</button>
+        `;
+      } else {
+        bodyHTML = c.content || '';
+      }
+
+      const isOpen = c.type === 'concept' ? ' open' : '';
+      cardsHTML += `
+        <div class="card${isOpen}" id="card-${t.id}-${ci}">
+          <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-title">
+              <span class="tag tag-${tag}">${tagLabel[tag]}</span>
+              ${c.title}
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">${bodyHTML}</div>
+        </div>
+      `;
+    });
+
+    sec.innerHTML = `
+      <div class="topic-header">
+        <div class="topic-num">${t.num}</div>
+        <div class="topic-title-wrap">
+          <h2>${t.title}</h2>
+          <p>${t.subtitle}</p>
+        </div>
+      </div>
+      ${cardsHTML}
+      <hr class="divider">
+    `;
+    mainEl.appendChild(sec);
+  });
+
+  const noResults = document.createElement('div');
+  noResults.className = 'no-results';
+  noResults.id = 'noResults';
+  noResults.innerHTML = '<h3>No topics found 🔍</h3><p>Try a different search term.</p>';
+  mainEl.appendChild(noResults);
+}
+
+function toggleCard(header) {
+  const card = header.closest('.card');
+  card.classList.toggle('open');
+}
+
+function copyCode(btn) {
+  const code = btn.closest('.code-wrap').querySelector('pre').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function handleQuiz(opt) {
+  const qid = opt.dataset.qid;
+  const correct = parseInt(opt.dataset.correct);
+  const opts = document.querySelectorAll(`#${qid}-opts .quiz-opt`);
+  const result = document.getElementById(`${qid}-result`);
+  const reset = document.getElementById(`${qid}-reset`);
+
+  opts.forEach(o => { o.classList.add('disabled'); });
+  const chosen = parseInt(opt.dataset.idx);
+
+  if (chosen === correct) {
+    opt.classList.add('correct');
+    result.textContent = '✅ Correct! Well done.';
+    result.className = 'quiz-result show pass';
+  } else {
+    opt.classList.add('wrong');
+    opts[correct].classList.add('correct');
+    result.textContent = '❌ Not quite. The highlighted answer is correct.';
+    result.className = 'quiz-result show fail';
+  }
+  reset.classList.add('show');
+}
+
+function resetQuiz(qid) {
+  const opts = document.querySelectorAll(`#${qid}-opts .quiz-opt`);
+  opts.forEach(o => { o.classList.remove('correct','wrong','disabled'); });
+  document.getElementById(`${qid}-result`).className = 'quiz-result';
+  document.getElementById(`${qid}-reset`).classList.remove('show');
+}
+
+// SEARCH
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase().trim();
+  let anyVisible = false;
+  document.querySelectorAll('.topic-section').forEach(sec => {
+    if (!q) { sec.style.display = 'block'; anyVisible = true; return; }
+    const text = sec.textContent.toLowerCase();
+    if (text.includes(q)) { sec.style.display = 'block'; anyVisible = true; }
+    else { sec.style.display = 'none'; }
+  });
+  document.getElementById('noResults').classList.toggle('show', !anyVisible);
+});
+
+// THEME
+themeToggle.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  themeToggle.textContent = theme === 'dark' ? '🌙' : '☀️';
+});
+
+// EXPAND ALL
+expandAllBtn.addEventListener('click', () => {
+  allExpanded = !allExpanded;
+  document.querySelectorAll('.card').forEach(c => {
+    if (allExpanded) c.classList.add('open');
+    else c.classList.remove('open');
+  });
+  expandAllBtn.textContent = allExpanded ? 'Collapse All' : 'Expand All';
+});
+
+// SIDEBAR MOBILE
+menuToggle.addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('show');
+});
+overlay.addEventListener('click', closeSidebar);
+function closeSidebar() {
+  sidebar.classList.remove('open');
+  overlay.classList.remove('show');
+}
+
+// INTERSECTION OBSERVER for progress & sidebar active
+function setupObserver() {
+  const sections = document.querySelectorAll('.topic-section');
+  const links = document.querySelectorAll('.sidebar-link');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        visited.add(e.target.id);
+        const pct = Math.round((visited.size / TOPICS.length) * 100);
+        progressFill.style.width = pct + '%';
+        progressText.textContent = `${visited.size} / ${TOPICS.length} topics visited`;
+
+        links.forEach(l => {
+          l.classList.toggle('active', l.dataset.target === e.target.id);
+        });
+      }
+    });
+  }, { threshold: 0.15 });
+
+  sections.forEach(s => observer.observe(s));
+}
+
+buildSidebar();
+buildContent();
+setupObserver();
+</script>
+</body>
+</html>
